@@ -86,9 +86,19 @@ button { cursor: pointer; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 
-.balance .label { color: var(--muted); font-size: 13px; }
-.balance .num { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 2px 0 14px; }
-.balance .num.neg { color: var(--exp); }
+.gauge { position: relative; width: min(212px, 100%); aspect-ratio: 1; margin: 2px auto 16px; }
+.gauge svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track { stroke: var(--line); }
+.ring-arc { stroke: var(--accent); }
+.gauge-in {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; padding: 0 28px; text-align: center; white-space: nowrap;
+}
+.gl { color: var(--muted); font-size: 13px; }
+.gauge .num { font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.gauge .num.neg { color: var(--exp); }
+.gs { color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) { .ring-arc { transition: stroke-dashoffset .5s ease; } }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .chip { border-radius: 10px; padding: 10px 12px; min-width: 0; }
 .chip.inc { background: var(--inc-bg); }
@@ -148,6 +158,24 @@ input, select, textarea {
 .bars { display: flex; flex-direction: column; gap: 10px; }
 .bar .head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
 .bar .head span:last-child { color: var(--muted); }
+.barbtn {
+  display: block; width: 100%; padding: 6px 0; border: 0; background: none; text-align: left;
+  color: inherit; border-radius: 8px;
+}
+.barbtn .head { margin-bottom: 6px; }
+.barbtn .track, .barbtn .fill { display: block; }
+.chev { display: inline-block; margin-right: 6px; color: var(--muted); font-style: normal; transition: transform .15s; }
+.barbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.catlist { margin: 4px 0 8px; padding: 2px 12px; background: var(--bg); border-radius: 10px; }
+.crow {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline;
+  padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px;
+}
+.crow:first-child { border-top: 0; }
+.cd { color: var(--muted); font-size: 13px; }
+.cn { min-width: 0; overflow-wrap: anywhere; }
+.cn em { color: var(--muted); font-style: normal; }
+.ca { font-weight: 600; color: var(--exp); white-space: nowrap; }
 .track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
 .fill { height: 100%; background: var(--exp); border-radius: 4px; }
 .empty { color: var(--muted); font-size: 14px; margin: 0; }
@@ -202,8 +230,17 @@ body{margin:0}
   </div>
 
   <section class="panel balance" aria-label="Kuu kokkuvõte">
-    <div class="label">Kuu jääk</div>
-    <div class="num" id="balance">0,00 €</div>
+    <div class="gauge" id="gauge" role="img" aria-label="Kuu jääk">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-track" cx="100" cy="100" r="88" fill="none" stroke-width="14"></circle>
+        <circle class="ring-arc" id="ringArc" cx="100" cy="100" r="88" fill="none" stroke-width="14" stroke-linecap="round"></circle>
+      </svg>
+      <div class="gauge-in">
+        <div class="gl">Kuu jääk</div>
+        <div class="num" id="balance">0,00 €</div>
+        <div class="gs" id="gaugeSub"></div>
+      </div>
+    </div>
     <div class="split">
       <div class="chip inc"><small>Tulud</small><b id="sumInc">0,00 €</b></div>
       <div class="chip exp"><small>Kulud</small><b id="sumExp">0,00 €</b></div>
@@ -250,6 +287,7 @@ body{margin:0}
 
   <section class="panel" aria-label="Kulud kategooriate kaupa">
     <h2>Kulud kategooriate kaupa</h2>
+    <p class="hint" id="barsHint" hidden>Vajuta kategooriale, et näha selle kõiki kulusid selles kuus.</p>
     <div class="bars" id="bars"></div>
   </section>
 
@@ -295,6 +333,7 @@ body{margin:0}
   var edit = null;
   var halfOrig = null;
   var delTimer = null;
+  var openCat = null;
   var view = ymd(new Date()).slice(0, 7);
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -468,17 +507,37 @@ body{margin:0}
       else { exp += e.amount; byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; }
     });
     var bal = inc - exp;
-    var bEl = $("balance");
-    bEl.textContent = fmt(bal);
+    var bEl = $("balance"), balTxt = fmt(bal);
+    bEl.textContent = balTxt;
     bEl.className = "num" + (bal < 0 ? " neg" : "");
+    bEl.style.fontSize = balTxt.length <= 7 ? "34px" : balTxt.length <= 9 ? "28px" : balTxt.length <= 11 ? "23px" : "19px";
+    /* Ring: täis = kõik tulud alles (jääk = tulud), tühi = jääk 0 või miinuses */
+    var frac = inc > 0 ? Math.max(0, Math.min(1, bal / inc)) : 0;
+    var arc = $("ringArc"), circ = 2 * Math.PI * 88;
+    arc.style.strokeDasharray = circ.toFixed(2);
+    arc.style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+    arc.style.visibility = frac > 0 ? "visible" : "hidden";
+    var gsub = bal < 0 ? "Kulud ületavad tulud" : inc > 0 ? Math.round(frac * 100) + "% tuludest alles" : "Tulusid pole";
+    $("gaugeSub").textContent = gsub;
+    $("gauge").setAttribute("aria-label", "Kuu jääk " + balTxt + ". " + gsub + ".");
     $("sumInc").textContent = fmt(inc);
     $("sumExp").textContent = fmt(exp);
 
     var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
+    $("barsHint").hidden = !cats.length;
     $("bars").innerHTML = cats.length ? cats.map(function (c) {
-      var pct = exp ? byCat[c] / exp * 100 : 0;
-      return '<div class="bar"><div class="head"><span>' + esc(c) + '</span><span>' + fmt(byCat[c]) + " · " + Math.round(pct) + '%</span></div>' +
-        '<div class="track"><div class="fill" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+      var pct = exp ? byCat[c] / exp * 100 : 0, open = openCat === c;
+      var h = '<div class="bar"><button class="barbtn" type="button" data-cat="' + esc(c) + '" aria-expanded="' + open + '">' +
+        '<span class="head"><span class="nm"><i class="chev" aria-hidden="true">›</i>' + esc(c) + '</span><span>' + fmt(byCat[c]) + " · " + Math.round(pct) + '%</span></span>' +
+        '<span class="track"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span></button>';
+      if (open) {
+        h += '<div class="catlist">' + list.filter(function (e) { return e.type === "exp" && e.cat === c; }).map(function (e) {
+          var d = new Date(e.date + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "short" });
+          return '<div class="crow"><span class="cd">' + esc(d) + '</span><span class="cn">' + (e.note ? esc(e.note) : "<em>Märkuseta</em>") +
+            '</span><span class="ca">−' + fmt(e.amount) + "</span></div>";
+        }).join("") + "</div>";
+      }
+      return h + "</div>";
     }).join("") : '<p class="empty">Selles kuus pole kulusid.</p>';
 
     if (!list.length) {
@@ -616,6 +675,13 @@ body{margin:0}
     render();
   });
 
+  $("bars").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-cat]");
+    if (!b) return;
+    openCat = openCat === b.dataset.cat ? null : b.dataset.cat;
+    render();
+  });
+
   $("prev").addEventListener("click", function () { shift(-1); });
   $("next").addEventListener("click", function () { shift(1); });
   function shift(n) {
@@ -623,6 +689,7 @@ body{margin:0}
     var d = new Date(y, m, 1);
     view = d.getFullYear() + "-" + pad(d.getMonth() + 1);
     edit = null;
+    openCat = null;
     if (isDemo) entries = demoData();
     render();
   }
