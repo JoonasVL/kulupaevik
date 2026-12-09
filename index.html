@@ -165,7 +165,15 @@ input, select, textarea {
 .barbtn .head { margin-bottom: 6px; }
 .barbtn .track, .barbtn .fill { display: block; }
 .chev { display: inline-block; margin-right: 6px; color: var(--muted); font-style: normal; transition: transform .15s; }
-.barbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.barbtn[aria-expanded="true"] .chev, .dayhead[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.avgrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; margin-bottom: 14px; background: var(--exp-bg); border-radius: 10px;
+}
+.avgrow small { display: block; font-size: 12px; color: var(--muted); }
+.avgrow span { font-size: 13px; }
+.avgrow b { font-family: var(--font-display); font-size: 20px; color: var(--exp); white-space: nowrap; }
+.avg { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .catlist { margin: 4px 0 8px; padding: 2px 12px; background: var(--bg); border-radius: 10px; }
 .crow {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline;
@@ -180,9 +188,21 @@ input, select, textarea {
 .fill { height: 100%; background: var(--exp); border-radius: 4px; }
 .empty { color: var(--muted); font-size: 14px; margin: 0; }
 
-.day { margin-top: 14px; }
-.day:first-of-type { margin-top: 0; }
-.day h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 4px; text-transform: capitalize; letter-spacing: 0.03em; }
+.sechead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.sechead h2 { margin: 0; }
+.ghost.small { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+.day { border-top: 1px solid var(--line); }
+.day:first-child { border-top: 0; }
+.dayhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 12px 0; border: 0; background: none; text-align: left; color: inherit;
+}
+.dayhead .nm { font-weight: 600; font-size: 14px; text-transform: capitalize; min-width: 0; }
+.dayhead .meta { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; text-transform: none; }
+.dsum { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.dsum.neg { color: var(--exp); }
+.dsum.pos { color: var(--inc); }
+.daybody { padding: 0 0 8px 16px; }
 .entry {
   display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line);
 }
@@ -215,6 +235,17 @@ html{color-scheme:light dark}
 body{margin:0}
 [hidden]{display:none!important}
 :root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+
+.cloudbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-size: 13px;
+}
+.cstat { flex: 1 1 170px; min-width: 0; }
+.cstat span { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.cstat small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.cbtns { display: flex; gap: 8px; }
+.linkbtn { background: none; border: 0; padding: 6px 0; font-size: 13px; color: var(--accent); text-decoration: underline; }
+.err.ok { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -228,6 +259,45 @@ body{margin:0}
       <button type="button" id="next" aria-label="Järgmine kuu">›</button>
     </div>
   </div>
+
+  <div class="cloudbar" id="cloudbar">
+    <div class="cstat" aria-live="polite">
+      <span id="cloudText">Andmed on ainult selles telefonis.</span>
+      <small id="cloudSub"></small>
+    </div>
+    <div class="cbtns">
+      <button class="ghost small" type="button" id="cloudSync" hidden>Sünkrooni</button>
+      <button class="ghost small" type="button" id="cloudMain">Logi sisse</button>
+    </div>
+  </div>
+
+  <section class="panel" id="authPanel" aria-label="Sisselogimine" hidden>
+    <h2 id="authTitle">Logi pilve sisse</h2>
+    <form id="authForm">
+      <label>E-post
+        <input id="authEmail" type="email" autocomplete="email" required>
+      </label>
+      <label>Parool
+        <input id="authPass" type="password" autocomplete="current-password" minlength="6" required>
+      </label>
+      <p class="err" id="authMsg" role="status"></p>
+      <div class="actions">
+        <button class="primary" type="submit" id="authLogin">Logi sisse</button>
+        <button class="ghost" type="button" id="authSignup">Loo konto</button>
+      </div>
+      <div class="actions">
+        <button class="linkbtn" type="button" id="authForgot">Unustasin parooli</button>
+        <button class="linkbtn" type="button" id="authCancel">Sulge</button>
+      </div>
+    </form>
+    <form id="recForm" hidden>
+      <label>Uus parool (vähemalt 8 märki)
+        <input id="recPass" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <p class="err" id="recMsg" role="status"></p>
+      <div class="actions"><button class="primary" type="submit">Salvesta parool</button></div>
+    </form>
+  </section>
 
   <section class="panel balance" aria-label="Kuu kokkuvõte">
     <div class="gauge" id="gauge" role="img" aria-label="Kuu jääk">
@@ -287,18 +357,25 @@ body{margin:0}
 
   <section class="panel" aria-label="Kulud kategooriate kaupa">
     <h2>Kulud kategooriate kaupa</h2>
+    <div class="avgrow" id="avgRow" hidden>
+      <div><span>Keskmine kulu päevas</span><small id="avgCalc"></small></div>
+      <b id="avgVal"></b>
+    </div>
     <p class="hint" id="barsHint" hidden>Vajuta kategooriale, et näha selle kõiki kulusid selles kuus.</p>
     <div class="bars" id="bars"></div>
   </section>
 
   <section class="panel" aria-label="Kanded">
-    <h2>Kanded</h2>
+    <div class="sechead">
+      <h2>Kanded</h2>
+      <button class="ghost small" type="button" id="toggleDays" hidden>Ava kõik</button>
+    </div>
     <div id="list"></div>
   </section>
 
   <section class="panel" aria-label="Andmed ja varukoopia">
     <h2>Andmed ja varukoopia</h2>
-    <p class="hint">Andmed on salvestatud selle brauseri sisse, selle lehe aadressi alla. Brauseri andmete kustutamisel need kaovad, seega kopeeri aeg-ajalt varukoopia endale kuhugi (nt märkmikku).</p>
+    <p class="hint">Andmed on salvestatud selle telefoni brauserisse. Kui oled ülal pilve sisse loginud, sünkroonitakse need ka pilve. Varukoopia on siiski hea aeg-ajalt endale kuhugi (nt märkmikku) kopeerida.</p>
     <div class="tools">
       <button class="ghost" type="button" id="copyJson">Kopeeri varukoopia</button>
       <button class="ghost" type="button" id="copyCsv">Kopeeri CSV (tabelisse)</button>
@@ -314,6 +391,7 @@ body{margin:0}
   </section>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 (function () {
   var KEY = "kulupaevik.v1";
@@ -334,6 +412,7 @@ body{margin:0}
   var halfOrig = null;
   var delTimer = null;
   var openCat = null;
+  var openDays = null;
   var view = ymd(new Date()).slice(0, 7);
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -349,10 +428,11 @@ body{margin:0}
       return raw === null ? null : JSON.parse(raw);
     } catch (e) { storageOk = false; return null; }
   }
-  function save() {
+  function persist() {
     try { localStorage.setItem(KEY, JSON.stringify(entries)); }
     catch (e) { storageOk = false; }
   }
+  function save() { persist(); scheduleSync(); }
   try {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) {}
@@ -476,6 +556,16 @@ body{margin:0}
     syncCat($("cat"), t);
   }
 
+  /* Päevade arv keskmise jaoks: möödunud kuu kõik päevad, käimasoleva kuu puhul seni möödunud päevad */
+  function daysInView(list) {
+    var now = new Date(), cur = ymd(now).slice(0, 7);
+    if (view > cur) return 0;
+    if (view < cur) return new Date(+view.slice(0, 4), +view.slice(5, 7), 0).getDate();
+    var d = now.getDate();
+    list.forEach(function (e) { if (e.type === "exp") d = Math.max(d, +e.date.slice(8, 10)); });
+    return d;
+  }
+
   function monthEntries() {
     return entries.filter(function (e) { return e.date.slice(0, 7) === view; });
   }
@@ -524,12 +614,20 @@ body{margin:0}
     $("sumExp").textContent = fmt(exp);
 
     var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
+    var days = daysInView(list);
+    var avgOn = cats.length > 0 && days > 0;
+    $("avgRow").hidden = !avgOn;
+    if (avgOn) {
+      $("avgVal").textContent = fmt(Math.round(exp / days));
+      $("avgCalc").textContent = fmt(exp) + " ÷ " + days + (days === 1 ? " päev" : " päeva");
+    }
     $("barsHint").hidden = !cats.length;
     $("bars").innerHTML = cats.length ? cats.map(function (c) {
       var pct = exp ? byCat[c] / exp * 100 : 0, open = openCat === c;
       var h = '<div class="bar"><button class="barbtn" type="button" data-cat="' + esc(c) + '" aria-expanded="' + open + '">' +
         '<span class="head"><span class="nm"><i class="chev" aria-hidden="true">›</i>' + esc(c) + '</span><span>' + fmt(byCat[c]) + " · " + Math.round(pct) + '%</span></span>' +
-        '<span class="track"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span></button>';
+        '<span class="track"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span>' +
+        (avgOn ? '<span class="avg">keskmiselt ' + fmt(Math.round(byCat[c] / days)) + " päevas</span>" : "") + "</button>";
       if (open) {
         h += '<div class="catlist">' + list.filter(function (e) { return e.type === "exp" && e.cat === c; }).map(function (e) {
           var d = new Date(e.date + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "short" });
@@ -540,27 +638,47 @@ body{margin:0}
       return h + "</div>";
     }).join("") : '<p class="empty">Selles kuus pole kulusid.</p>';
 
+    var tgl = $("toggleDays");
     if (!list.length) {
+      tgl.hidden = true;
       $("list").innerHTML = '<p class="empty">Selles kuus pole kandeid. Lisa esimene ülal olevast vormist.</p>';
     } else {
-      var html = "", curDay = "";
+      var groups = [], gi = {};
       list.forEach(function (e) {
-        if (e.date !== curDay) {
-          if (curDay) html += "</div>";
-          curDay = e.date;
-          var dt = new Date(e.date + "T12:00:00");
-          html += '<div class="day"><h3>' + esc(dt.toLocaleDateString("et-EE", { weekday: "short", day: "numeric", month: "short" })) + "</h3>";
-        }
-        if (edit && edit.id === e.id) { html += editorHtml(e); return; }
-        html += '<div class="entry"><div class="main">' +
-          '<div class="cat">' + esc(e.cat) + '</div>' + (e.note ? '<div class="note">' + esc(e.note) + "</div>" : "") + "</div>" +
-          '<span class="amt ' + e.type + '">' + (e.type === "inc" ? "+" : "−") + fmt(e.amount) + "</span>" +
-          (isDemo ? "" :
-            '<button class="act" type="button" data-edit="' + esc(e.id) + '">Muuda</button>' +
-            '<button class="del" type="button" data-del="' + esc(e.id) + '" aria-label="Kustuta kanne">×</button>') +
-          "</div>";
+        if (!(e.date in gi)) { gi[e.date] = groups.length; groups.push({ date: e.date, items: [] }); }
+        groups[gi[e.date]].items.push(e);
       });
-      $("list").innerHTML = html + "</div>";
+      if (openDays === null) { openDays = {}; openDays[groups[0].date] = true; }
+      var allOpen = groups.every(function (g) { return openDays[g.date]; });
+      tgl.hidden = false;
+      tgl.textContent = allOpen ? "Sulge kõik" : "Ava kõik";
+      var html = "";
+      groups.forEach(function (g) {
+        var open = !!openDays[g.date], net = 0;
+        g.items.forEach(function (e) { net += e.type === "inc" ? e.amount : -e.amount; });
+        var dt = new Date(g.date + "T12:00:00");
+        html += '<div class="day"><button class="dayhead" type="button" data-day="' + esc(g.date) + '" aria-expanded="' + open + '">' +
+          '<span class="nm"><i class="chev" aria-hidden="true">›</i>' +
+          esc(dt.toLocaleDateString("et-EE", { weekday: "short", day: "numeric", month: "short" })) +
+          '<span class="meta">' + g.items.length + (g.items.length === 1 ? " kanne" : " kannet") + "</span></span>" +
+          '<span class="dsum ' + (net < 0 ? "neg" : "pos") + '">' + (net < 0 ? "−" : "+") + fmt(Math.abs(net)) + "</span></button>";
+        if (open) {
+          html += '<div class="daybody">';
+          g.items.forEach(function (e) {
+            if (edit && edit.id === e.id) { html += editorHtml(e); return; }
+            html += '<div class="entry"><div class="main">' +
+              '<div class="cat">' + esc(e.cat) + '</div>' + (e.note ? '<div class="note">' + esc(e.note) + "</div>" : "") + "</div>" +
+              '<span class="amt ' + e.type + '">' + (e.type === "inc" ? "+" : "−") + fmt(e.amount) + "</span>" +
+              (isDemo ? "" :
+                '<button class="act" type="button" data-edit="' + esc(e.id) + '">Muuda</button>' +
+                '<button class="del" type="button" data-del="' + esc(e.id) + '" aria-label="Kustuta kanne">×</button>') +
+              "</div>";
+          });
+          html += "</div>";
+        }
+        html += "</div>";
+      });
+      $("list").innerHTML = html;
     }
     if (edit && $("editCat")) {
       attachCat($("editCat"), $("editSugg"), function () { return edit.type; });
@@ -608,6 +726,8 @@ body{margin:0}
     save();
     view = rec.date.slice(0, 7);
     edit = null;
+    if (!openDays) openDays = {};
+    openDays[rec.date] = true;
     resetForm();
     render();
     $("amount").focus();
@@ -626,7 +746,14 @@ body{margin:0}
     var dl = ev.target.closest("[data-del]");
     var et = ev.target.closest("[data-etype]");
     var cn = ev.target.closest("[data-cancel]");
-    if (et && edit) {
+    var dh = ev.target.closest("[data-day]");
+    if (dh) {
+      var day = dh.dataset.day;
+      if (!openDays) openDays = {};
+      openDays[day] = !openDays[day];
+      if (!openDays[day] && edit && entries.some(function (x) { return x.id === edit.id && x.date === day; })) edit = null;
+      render();
+    } else if (et && edit) {
       edit.type = et.dataset.etype;
       $("list").querySelectorAll("[data-etype]").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.dataset.etype === edit.type));
@@ -645,6 +772,7 @@ body{margin:0}
       if (isDemo) return;
       if (dl.classList.contains("sure")) {
         clearTimeout(delTimer);
+        if (lsGet(KEY_OWN)) { tomb.push(dl.dataset.del); persistTomb(); }
         entries = entries.filter(function (x) { return x.id !== dl.dataset.del; });
         if (edit && edit.id === dl.dataset.del) edit = null;
         save(); render();
@@ -672,6 +800,16 @@ body{margin:0}
     save();
     view = date.slice(0, 7);
     edit = null;
+    if (!openDays) openDays = {};
+    openDays[date] = true;
+    render();
+  });
+
+  $("toggleDays").addEventListener("click", function () {
+    var ds = monthEntries().map(function (e) { return e.date; });
+    var all = ds.every(function (d) { return openDays && openDays[d]; });
+    if (all) { openDays = {}; edit = null; }
+    else { openDays = openDays || {}; ds.forEach(function (d) { openDays[d] = true; }); }
     render();
   });
 
@@ -690,6 +828,7 @@ body{margin:0}
     view = d.getFullYear() + "-" + pad(d.getMonth() + 1);
     edit = null;
     openCat = null;
+    openDays = null;
     if (isDemo) entries = demoData();
     render();
   }
@@ -710,7 +849,7 @@ body{margin:0}
 
   $("copyJson").addEventListener("click", function () {
     if (!real().length) { msg("Pole veel midagi varundada."); return; }
-    copyText(JSON.stringify(real()), "Varukoopia on kopeeritud. Kleebi see kuhugi turvalisse kohta.");
+    copyText(JSON.stringify(real().map(plainEntry)), "Varukoopia on kopeeritud. Kleebi see kuhugi turvalisse kohta.");
   });
   $("copyCsv").addEventListener("click", function () {
     if (!real().length) { msg("Pole veel midagi eksportida."); return; }
@@ -750,10 +889,228 @@ body{margin:0}
     r.readAsText(f);
   });
 
+  /* ===== Pilvesünkroon (Supabase). Andmed salvestuvad alati kõigepealt telefoni, pilv on varukoopia ja seadmete vaheline sild. ===== */
+  var SB_URL = "https://uqeglobwoncazhllpybb.supabase.co";
+  var SB_KEY = "sb_publishable_hHs72C1PwqzIoXAWtejSDA_e9oWghA8";
+  var KEY_TOMB = "kulupaevik.tomb.v1", KEY_OWN = "kulupaevik.owner.v1", KEY_PULL = "kulupaevik.pull.v1";
+  var sb = null, user = null, syncing = false, again = false, syncTimer = null, outWarn = false, syncState = "";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  var tomb = [];
+  try { tomb = JSON.parse(lsGet(KEY_TOMB) || "[]"); if (!Array.isArray(tomb)) tomb = []; } catch (e) { tomb = []; }
+  var lastPull = lsGet(KEY_PULL);
+  function persistTomb() { lsSet(KEY_TOMB, JSON.stringify(tomb)); }
+  function persistPull() { lsSet(KEY_PULL, lastPull); }
+  function plainEntry(e) { return { id: e.id, type: e.type, amount: e.amount, cat: e.cat, date: e.date, note: e.note || "" }; }
+  function hhmm() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+
+  function authMsg(t, isErr) { var m = $("authMsg"); m.textContent = t; m.className = "err" + (isErr || !t ? "" : " ok"); }
+  function trErr(err) {
+    var m = (err && err.message) || "";
+    if (/invalid login/i.test(m)) return "Vale e-post või parool.";
+    if (/not confirmed/i.test(m)) return "E-post on kinnitamata. Ava kinnituskirjas olev link ja proovi uuesti.";
+    if (/already.*registered/i.test(m)) return "Selle e-postiga konto on juba olemas. Logi sisse.";
+    if (/rate limit|too many|security purposes/i.test(m)) return "Liiga palju katseid. Proovi mõne minuti pärast uuesti.";
+    if (/failed to fetch|network/i.test(m)) return "Pole internetiühendust.";
+    return m || "Tundmatu viga.";
+  }
+
+  function cloudUI() {
+    var main = $("cloudMain"), sy = $("cloudSync");
+    if (!sb) {
+      $("cloudText").textContent = "Pilvesünkroon pole praegu saadaval.";
+      $("cloudSub").textContent = "Andmed on salvestatud selles telefonis.";
+      main.hidden = true; sy.hidden = true; return;
+    }
+    main.hidden = false;
+    if (!user) {
+      $("cloudText").textContent = "Andmed on ainult selles telefonis.";
+      $("cloudSub").textContent = "Logi sisse, et need pilve salvestada ja teises seadmes näha.";
+      main.textContent = "Logi sisse"; sy.hidden = true;
+    } else {
+      $("cloudText").textContent = user.email || "Sisse logitud";
+      $("cloudSub").textContent = syncState;
+      main.textContent = "Logi välja"; sy.hidden = false;
+    }
+  }
+
+  function scheduleSync() {
+    if (!sb || !user || isDemo) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(sync, 1200);
+  }
+
+  async function sync() {
+    if (!sb || !user || isDemo) return;
+    if (syncing) { again = true; return; }
+    syncing = true; syncState = "Sünkroonin…"; cloudUI();
+    try {
+      if (tomb.length) {
+        var ids = tomb.slice();
+        var rd = await sb.from("entries").update({ deleted: true }).in("id", ids);
+        if (rd.error) throw rd.error;
+        tomb = tomb.filter(function (id) { return ids.indexOf(id) < 0; });
+        persistTomb();
+      }
+      var dirty = entries.filter(function (e) { return e.synced !== true; });
+      for (var i = 0; i < dirty.length; i += 200) {
+        var chunk = dirty.slice(i, i + 200);
+        var rows = chunk.map(function (e) {
+          return { user_id: user.id, id: e.id, type: e.type, amount: e.amount, cat: e.cat, date: e.date, note: e.note || "", deleted: false };
+        });
+        var ru = await sb.from("entries").upsert(rows, { onConflict: "user_id,id" });
+        if (ru.error) throw ru.error;
+        chunk.forEach(function (o) { o.synced = true; });
+        persist();
+      }
+      var from = 0, maxT = lastPull, changed = false;
+      for (;;) {
+        var q = sb.from("entries").select("id,type,amount,cat,date,note,deleted,updated_at")
+          .order("updated_at", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
+        if (lastPull) q = q.gte("updated_at", lastPull);
+        var rp = await q;
+        if (rp.error) throw rp.error;
+        var got = rp.data || [];
+        got.forEach(function (row) {
+          if (!maxT || row.updated_at > maxT) maxT = row.updated_at;
+          var idx = -1;
+          for (var k = 0; k < entries.length; k++) { if (entries[k].id === row.id) { idx = k; break; } }
+          if (idx >= 0 && entries[idx].synced !== true) return;
+          if (row.deleted) { if (idx >= 0) { entries.splice(idx, 1); changed = true; } return; }
+          var rec = { id: row.id, type: row.type, amount: row.amount, cat: row.cat, date: row.date, note: row.note || "", synced: true };
+          if (idx >= 0) entries[idx] = rec; else entries.push(rec);
+          changed = true;
+        });
+        if (got.length < 1000) break;
+        from += 1000;
+      }
+      lastPull = maxT; persistPull(); persist();
+      syncState = "Sünkroonitud " + hhmm();
+      if (changed && !edit) render();
+    } catch (e) {
+      syncState = navigator.onLine === false
+        ? "Pole ühendust. Sünkroonin, kui ühendus taastub."
+        : "Sünkroonimine ebaõnnestus: " + trErr(e);
+    }
+    syncing = false; cloudUI();
+    if (again) { again = false; scheduleSync(); }
+  }
+
+  function afterLogin(u) {
+    var owner = lsGet(KEY_OWN);
+    if (isDemo) { entries = []; isDemo = false; }
+    if (owner && owner !== u.id) { entries = []; tomb = []; persistTomb(); }
+    if (owner !== u.id) { lastPull = null; persistPull(); }
+    lsSet(KEY_OWN, u.id);
+    persist();
+    edit = null; openDays = null; openCat = null; outWarn = false;
+    $("authPanel").hidden = true; $("authPass").value = "";
+    syncState = "Sünkroonin…";
+    render(); cloudUI();
+    sync();
+  }
+
+  async function signOutFlow() {
+    await sync();
+    var pending = entries.filter(function (e) { return e.synced !== true; }).length + tomb.length;
+    if (pending > 0 && !outWarn) {
+      outWarn = true;
+      syncState = "Pilve pole veel jõudnud " + pending + " muudatust. Vajuta uuesti, et ikkagi välja logida.";
+      cloudUI();
+      return;
+    }
+    outWarn = false;
+    try { await sb.auth.signOut(); } catch (e) {}
+    user = null; syncState = ""; cloudUI();
+  }
+
+  function showRecovery() {
+    $("authPanel").hidden = false;
+    $("authForm").hidden = true; $("recForm").hidden = false;
+    $("authTitle").textContent = "Määra uus parool";
+  }
+
+  function cloudInit() {
+    try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
+    cloudUI();
+    if (!sb) return;
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (event === "PASSWORD_RECOVERY") setTimeout(showRecovery, 0);
+      var u = session && session.user ? session.user : null;
+      if (u && (!user || user.id !== u.id)) { user = u; setTimeout(function () { afterLogin(u); }, 0); }
+      else if (u) { user = u; }
+      else if (event === "SIGNED_OUT" && user) { user = null; cloudUI(); }
+    });
+    sb.auth.getSession().then(function (r) {
+      var u = r && r.data && r.data.session ? r.data.session.user : null;
+      if (u && !user) { user = u; afterLogin(u); }
+    }, function () {});
+    window.addEventListener("online", scheduleSync);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) scheduleSync(); });
+  }
+
+  $("cloudMain").addEventListener("click", async function () {
+    if (!sb) return;
+    if (user) { await signOutFlow(); return; }
+    var p = $("authPanel");
+    p.hidden = !p.hidden;
+    if (!p.hidden) {
+      $("authForm").hidden = false; $("recForm").hidden = true;
+      $("authTitle").textContent = "Logi pilve sisse";
+      $("authEmail").focus();
+    }
+  });
+  $("cloudSync").addEventListener("click", function () { sync(); });
+  $("authCancel").addEventListener("click", function () { $("authPanel").hidden = true; authMsg(""); });
+
+  $("authForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (!sb) return;
+    authMsg("Logisin sisse…");
+    try {
+      var r = await sb.auth.signInWithPassword({ email: $("authEmail").value.trim(), password: $("authPass").value });
+      if (r.error) authMsg(trErr(r.error), true); else authMsg("");
+    } catch (e) { authMsg(trErr(e), true); }
+  });
+  $("authSignup").addEventListener("click", async function () {
+    if (!sb) return;
+    var email = $("authEmail").value.trim(), pass = $("authPass").value;
+    if (!email || pass.length < 8) { authMsg("Sisesta e-post ja vähemalt 8-kohaline parool.", true); return; }
+    authMsg("Loon kontot…");
+    try {
+      var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (r.error) { authMsg(trErr(r.error), true); return; }
+      if (r.data && r.data.session) authMsg("");
+      else authMsg("Saatsime sulle kinnituskirja. Ava selles olev link ja logi siis siin sisse.");
+    } catch (e) { authMsg(trErr(e), true); }
+  });
+  $("authForgot").addEventListener("click", async function () {
+    if (!sb) return;
+    var email = $("authEmail").value.trim();
+    if (!email) { authMsg("Sisesta ülal e-post, kuhu uus parool saata.", true); return; }
+    try {
+      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (r.error) authMsg(trErr(r.error), true);
+      else authMsg("Kui selle e-postiga konto on olemas, saatsime sinna parooli lähtestamise lingi.");
+    } catch (e) { authMsg(trErr(e), true); }
+  });
+  $("recForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var m = $("recMsg");
+    try {
+      var r = await sb.auth.updateUser({ password: $("recPass").value });
+      if (r.error) { m.textContent = trErr(r.error); return; }
+      m.textContent = ""; $("recPass").value = "";
+      $("recForm").hidden = true; $("authForm").hidden = false; $("authPanel").hidden = true;
+      syncState = "Parool on muudetud."; cloudUI();
+    } catch (e) { m.textContent = trErr(e); }
+  });
+
   setType("exp");
   resetForm();
   render();
   if (!storageOk) msg("Salvestamine pole selles aknas saadaval, kanded jäävad alles ainult kuni lehe sulgemiseni.");
+  cloudInit();
 })();
 </script>
 
