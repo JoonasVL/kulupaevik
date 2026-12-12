@@ -22,7 +22,7 @@
   --exp: #b3402f;
   --inc-bg: #e3f2ea;
   --exp-bg: #f8e6e2;
-  --warn: #a5630a;
+  --c1: #2f7d6d; --c2: #d08a2e; --c3: #4f78c4; --c4: #b5574b; --c5: #8467ad; --c6: #6c9a3f; --c7: #c0568f; --cx: #8a9690;
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
 }
@@ -39,7 +39,7 @@
     --exp: #f08a78;
     --inc-bg: #17291f;
     --exp-bg: #2c1b18;
-    --warn: #e6b450;
+    --c1: #5cc2a7; --c2: #e5ab55; --c3: #7ea2e8; --c4: #e8897b; --c5: #b394da; --c6: #91c46a; --c7: #e583b5; --cx: #7f8c85;
     color-scheme: dark;
   }
 }
@@ -55,7 +55,7 @@
   --exp: #f08a78;
   --inc-bg: #17291f;
   --exp-bg: #2c1b18;
-  --warn: #e6b450;
+  --c1: #5cc2a7; --c2: #e5ab55; --c3: #7ea2e8; --c4: #e8897b; --c5: #b394da; --c6: #91c46a; --c7: #e583b5; --cx: #7f8c85;
   color-scheme: dark;
 }
 
@@ -161,7 +161,7 @@ input, select, textarea {
 
 .bars { display: flex; flex-direction: column; gap: 10px; }
 .bar .head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
-.bar .head span:last-child { color: var(--muted); }
+.bar .head span:last-child { color: var(--fg); font-weight: 500; }
 .barbtn {
   display: block; width: 100%; padding: 6px 0; border: 0; background: none; text-align: left;
   color: inherit; border-radius: 8px;
@@ -169,7 +169,7 @@ input, select, textarea {
 .barbtn .head { margin-bottom: 6px; }
 .barbtn .track, .barbtn .fill { display: block; }
 .chev { display: inline-block; margin-right: 6px; color: var(--muted); font-style: normal; transition: transform .15s; }
-.barbtn[aria-expanded="true"] .chev, .dayhead[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.barbtn[aria-expanded="true"] .chev, .dayhead[aria-expanded="true"] .chev, .acc[aria-expanded="true"] .chev { transform: rotate(90deg); }
 .avgrow {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 12px; margin-bottom: 14px; background: var(--exp-bg); border-radius: 10px;
@@ -180,15 +180,41 @@ input, select, textarea {
 .foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--muted); }
 .foot .left { font-weight: 600; }
 .st-ok { color: var(--accent); }
-.st-warn { color: var(--warn); }
 .st-over { color: var(--exp); }
 .st-none { color: var(--muted); }
 .fill.ok { background: var(--accent); }
-.fill.warn { background: var(--warn); }
 .fill.over { background: var(--exp); }
 .fill.none { background: var(--muted); opacity: 0.5; }
 .bar.idle .nm { color: var(--muted); }
 .bar.idle { padding: 6px 0; }
+.acc {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 0; border: 0; background: none; text-align: left; color: inherit;
+}
+.acc-t { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.01em; }
+.acc-s { font-size: 13px; color: var(--muted); white-space: nowrap; }
+#catBody { margin-top: 16px; }
+.sub { margin: 20px 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+#catBody > .sub:first-child { margin-top: 0; }
+.pie { position: relative; width: min(200px, 100%); aspect-ratio: 1; margin: 4px auto 8px; }
+.pie svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.pie-track { stroke: var(--line); }
+.pie-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 36px; }
+.pv { font-family: var(--font-display); font-weight: 700; font-size: 32px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+.pv.sm { font-size: 22px; }
+.pv.over { color: var(--exp); }
+.ps { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.pcap { margin: 0 0 12px; text-align: center; font-size: 12px; color: var(--muted); }
+.legend { list-style: none; margin: 0 0 14px; padding: 0; }
+.legend li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.legend li:first-child { border-top: 0; }
+.sw { width: 12px; height: 12px; border-radius: 3px; }
+.sw.rest { background: var(--line); }
+.ln { min-width: 0; overflow-wrap: anywhere; }
+.lv { font-weight: 600; white-space: nowrap; }
+.lp { min-width: 42px; text-align: right; font-size: 13px; color: var(--muted); }
+.bar.total { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.bar.total .nm { font-weight: 600; }
 .cathead { padding: 8px 0 4px; font-size: 12px; color: var(--muted); }
 .tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--muted); }
 
@@ -409,13 +435,26 @@ body{margin:0}
   </section>
 
   <section class="panel" aria-label="Kulud kategooriate kaupa">
-    <h2>Kulud kategooriate kaupa</h2>
-    <div class="avgrow" id="avgRow" hidden>
-      <div><span>Keskmine kulu päevas</span><small id="avgCalc"></small></div>
-      <b id="avgVal"></b>
+    <button class="acc" type="button" id="catToggle" aria-expanded="false" aria-controls="catBody">
+      <span class="acc-t"><i class="chev" aria-hidden="true">›</i>Kulud kategooriate kaupa</span>
+      <span class="acc-s" id="catSum"></span>
+    </button>
+    <div id="catBody" hidden>
+      <h3 class="sub">Osakaal tuludest</h3>
+      <div class="pie" id="pie" role="img" aria-label="Kulude osakaal tuludest">
+        <svg viewBox="0 0 200 200" aria-hidden="true" id="pieSvg"></svg>
+        <div class="pie-in"><div class="pv" id="pieVal"></div><div class="ps" id="pieSub"></div></div>
+      </div>
+      <p class="pcap" id="pieCap"></p>
+      <ul class="legend" id="legend"></ul>
+      <div class="avgrow" id="avgRow" hidden>
+        <div><span>Keskmine kulu päevas</span><small id="avgCalc"></small></div>
+        <b id="avgVal"></b>
+      </div>
+      <h3 class="sub">Eelarve</h3>
+      <p class="hint" id="barsHint" hidden></p>
+      <div class="bars" id="bars"></div>
     </div>
-    <p class="hint" id="barsHint" hidden>Vajuta kategooriale, et näha selle kõiki kulusid selles kuus.</p>
-    <div class="bars" id="bars"></div>
   </section>
 
   <section class="panel" aria-label="Kanded">
@@ -739,26 +778,79 @@ body{margin:0}
     var isCur = view === ymd(new Date()).slice(0, 7);
     var idle = hist && isCur ? Object.keys(avgMap).filter(function (c) { return !(c in byCat) && avgMap[c] > 0; })
       .sort(function (a, b) { return avgMap[b] - avgMap[a]; }) : [];
+
+    /* --- Osakaal tuludest: sõõrik. Ring = tulud; kui kulud ületavad tulud või tulusid pole, siis ring = kulud --- */
+    var PAL = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
+    var slices = cats.map(function (c) { return { name: c, v: byCat[c] }; });
+    if (slices.length > 7) {
+      var restSum = 0;
+      slices.slice(6).forEach(function (sl) { restSum += sl.v; });
+      slices = slices.slice(0, 6); slices.push({ name: "Muud", v: restSum, other: true });
+    }
+    slices.forEach(function (sl, i) { sl.col = sl.other ? "cx" : PAL[i]; });
+    var overInc = inc > 0 && exp > inc;
+    var base = inc > 0 && !overInc ? inc : exp;
+    var remain = inc > 0 && !overInc ? inc - exp : 0;
+    var CIRC = 2 * Math.PI * 80, cum = 0;
+    var svg = '<circle class="pie-track" cx="100" cy="100" r="80" fill="none" stroke-width="28"></circle>';
+    if (base > 0) {
+      slices.forEach(function (sl) {
+        var len = sl.v / base * CIRC;
+        var gap = slices.length + (remain > 0 ? 1 : 0) > 1 ? Math.min(1.8, len / 2) : 0;
+        svg += '<circle cx="100" cy="100" r="80" fill="none" stroke-width="28" style="stroke:var(--' + sl.col + ");stroke-dasharray:" +
+          Math.max(len - gap, 0).toFixed(2) + " " + CIRC.toFixed(2) + ";stroke-dashoffset:" + (-cum).toFixed(2) + '"></circle>';
+        cum += len;
+      });
+    }
+    $("pieSvg").innerHTML = svg;
+    function pc(v) { var p = base ? v / base * 100 : 0; return v > 0 && p < 1 ? "<1%" : Math.round(p) + "%"; }
+    var lg = slices.map(function (sl) {
+      return '<li><span class="sw" style="background:var(--' + sl.col + ')"></span><span class="ln">' + esc(sl.name) +
+        '</span><span class="lv">' + fmt(sl.v) + '</span><span class="lp">' + pc(sl.v) + "</span></li>";
+    }).join("");
+    if (remain > 0) lg += '<li><span class="sw rest"></span><span class="ln">Alles</span><span class="lv">' + fmt(remain) + '</span><span class="lp">' + pc(remain) + "</span></li>";
+    $("legend").innerHTML = lg;
+    var pv = $("pieVal"), ps = $("pieSub"), ratio = inc > 0 ? Math.round(exp / inc * 100) : null;
+    if (inc > 0) {
+      pv.textContent = ratio + "%"; pv.className = "pv" + (overInc ? " over" : "");
+      ps.textContent = overInc ? "kulud ületavad tulud" : "tuludest kulutatud";
+    } else {
+      pv.textContent = fmt(exp); pv.className = "pv sm"; ps.textContent = "kulutatud";
+    }
+    $("pieCap").textContent = !exp && !inc ? "Selles kuus pole veel kulusid ega tulusid."
+      : inc > 0 ? (overInc ? "Ring näitab kulusid, sest need ületavad tulusid " + fmt(exp - inc) + " võrra." : "Ring näitab kuu tulusid (" + fmt(inc) + ").")
+      : "Ring näitab kulusid, sest selles kuus pole tulusid.";
+    $("pie").setAttribute("aria-label", "Kulude osakaal tuludest: " + (ratio === null ? "tulusid pole" : ratio + "%"));
+    $("catSum").textContent = inc > 0 ? ratio + "% tuludest" : (exp ? fmt(exp) : "");
+
+    /* --- Eelarve: kulu selle kuu kohta võrreldes keskmise kuuga --- */
     function foot(c, spent) {
-      if (!hist) return { cls: "none", w: exp ? spent / exp * 100 : 0, html: "" };
+      if (!hist) return { cls: "none", w: exp ? spent / exp * 100 : 0, html: "", val: fmt(spent) };
       var a = avgMap[c] || 0;
-      if (!a) return { cls: "none", w: 0, html: '<span class="left st-none">Varem pole kulunud</span>' };
-      var r = spent / a, left = a - spent;
-      var cls = r > 1 ? "over" : r >= 0.8 ? "warn" : "ok";
+      if (!a) return { cls: "none", w: 0, html: '<span class="left st-none">Varem pole kulunud</span>', val: fmt(spent) };
+      var left = a - spent, cls = left < 0 ? "over" : "ok";
       return {
-        cls: cls, w: Math.min(r, 1) * 100,
-        html: '<span class="left st-' + cls + '">' + (left >= 0 ? "jäänud " + fmt(left) : "ületab " + fmt(-left)) +
-          '</span><span class="right">keskm. ' + fmt(a) + " kuus</span>"
+        cls: cls, w: Math.min(spent / a, 1) * 100, val: fmt(spent) + " / " + fmt(a),
+        html: '<span class="left st-' + cls + '">' + (left >= 0 ? "jäänud " + fmt(left) : "ületab " + fmt(-left)) + "</span>"
       };
     }
     $("barsHint").hidden = !cats.length && !idle.length;
     $("barsHint").textContent = hist
-      ? "Vajuta kategooriale, et näha selle kulusid. Keskmine kuus põhineb viimasel " + hist.n + " kuul."
-      : "Vajuta kategooriale, et näha selle kulusid. Keskmine kuus ilmub, kui andmeid on vähemalt ühe täieliku kuu kohta.";
-    $("bars").innerHTML = (cats.length || idle.length) ? cats.map(function (c) {
-      var pct = exp ? byCat[c] / exp * 100 : 0, open = openCat === c, f = foot(c, byCat[c]);
+      ? "Keskmine kuu põhineb viimasel " + hist.n + " kuul. Vajuta kategooriale, et näha selle kulusid."
+      : "Eelarve ilmub, kui andmeid on vähemalt ühe täieliku kuu kohta. Vajuta kategooriale, et näha selle kulusid.";
+    var totAvg = 0;
+    Object.keys(avgMap).forEach(function (c) { totAvg += avgMap[c]; });
+    var totRow = "";
+    if (hist && totAvg > 0 && (cats.length || idle.length)) {
+      var tl = totAvg - exp, tcls = tl < 0 ? "over" : "ok";
+      totRow = '<div class="bar total"><div class="head"><span class="nm">Kokku</span><span>' + fmt(exp) + " / " + fmt(totAvg) + "</span></div>" +
+        '<div class="track"><div class="fill ' + tcls + '" style="width:' + (Math.min(exp / totAvg, 1) * 100).toFixed(1) + '%"></div></div>' +
+        '<div class="foot"><span class="left st-' + tcls + '">' + (tl >= 0 ? "jäänud " + fmt(tl) : "ületab " + fmt(-tl)) + "</span></div></div>";
+    }
+    $("bars").innerHTML = (cats.length || idle.length) ? totRow + cats.map(function (c) {
+      var open = openCat === c, f = foot(c, byCat[c]);
       var h = '<div class="bar"><button class="barbtn" type="button" data-cat="' + esc(c) + '" aria-expanded="' + open + '">' +
-        '<span class="head"><span class="nm"><i class="chev" aria-hidden="true">›</i>' + esc(c) + '</span><span>' + fmt(byCat[c]) + " · " + Math.round(pct) + '%</span></span>' +
+        '<span class="head"><span class="nm"><i class="chev" aria-hidden="true">›</i>' + esc(c) + "</span><span>" + f.val + "</span></span>" +
         '<span class="track"><span class="fill ' + f.cls + '" style="width:' + f.w.toFixed(1) + '%"></span></span>' +
         (f.html ? '<span class="foot">' + f.html + "</span>" : "") + "</button>";
       if (open) {
@@ -774,7 +866,7 @@ body{margin:0}
       return h + "</div>";
     }).join("") + idle.map(function (c) {
       var f = foot(c, 0);
-      return '<div class="bar idle"><div class="head"><span class="nm">' + esc(c) + "</span><span>" + fmt(0) + "</span></div>" +
+      return '<div class="bar idle"><div class="head"><span class="nm">' + esc(c) + "</span><span>" + fmt(0) + " / " + fmt(avgMap[c]) + "</span></div>" +
         '<div class="track"><div class="fill ok" style="width:0%"></div></div><div class="foot">' + f.html + "</div></div>";
     }).join("") : '<p class="empty">Selles kuus pole kulusid.</p>';
 
@@ -1420,6 +1512,16 @@ body{margin:0}
       rrDelTimer = setTimeout(function () { b.classList.remove("sure"); b.textContent = "×"; }, 3500);
     }
   });
+
+  var catOpen = lsGet("kulupaevik.ui.cat") === "1";
+  function setCat(open) {
+    catOpen = open;
+    $("catBody").hidden = !open;
+    $("catToggle").setAttribute("aria-expanded", String(open));
+    lsSet("kulupaevik.ui.cat", open ? "1" : "0");
+  }
+  $("catToggle").addEventListener("click", function () { setCat(!catOpen); });
+  setCat(catOpen);
 
   setType("exp");
   resetForm();
