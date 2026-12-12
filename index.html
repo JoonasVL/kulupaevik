@@ -22,6 +22,7 @@
   --exp: #b3402f;
   --inc-bg: #e3f2ea;
   --exp-bg: #f8e6e2;
+  --warn: #a5630a;
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
 }
@@ -38,6 +39,7 @@
     --exp: #f08a78;
     --inc-bg: #17291f;
     --exp-bg: #2c1b18;
+    --warn: #e6b450;
     color-scheme: dark;
   }
 }
@@ -53,6 +55,7 @@
   --exp: #f08a78;
   --inc-bg: #17291f;
   --exp-bg: #2c1b18;
+  --warn: #e6b450;
   color-scheme: dark;
 }
 
@@ -70,19 +73,20 @@ body {
 }
 .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 h1, h2, .num { font-family: var(--font-display); }
-h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
 h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: 0.01em; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.hright { display: flex; align-items: center; gap: 8px; }
 .month { display: flex; align-items: center; gap: 4px; }
 .month button {
-  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--surface); font-size: 18px; line-height: 1;
 }
-.month span { min-width: 124px; text-align: center; font-weight: 600; text-transform: capitalize; }
+.month span { min-width: 100px; text-align: center; font-weight: 600; font-size: 14px; text-transform: capitalize; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 
@@ -173,7 +177,51 @@ input, select, textarea {
 .avgrow small { display: block; font-size: 12px; color: var(--muted); }
 .avgrow span { font-size: 13px; }
 .avgrow b { font-family: var(--font-display); font-size: 20px; color: var(--exp); white-space: nowrap; }
-.avg { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--muted); }
+.foot .left { font-weight: 600; }
+.st-ok { color: var(--accent); }
+.st-warn { color: var(--warn); }
+.st-over { color: var(--exp); }
+.st-none { color: var(--muted); }
+.fill.ok { background: var(--accent); }
+.fill.warn { background: var(--warn); }
+.fill.over { background: var(--exp); }
+.fill.none { background: var(--muted); opacity: 0.5; }
+.bar.idle .nm { color: var(--muted); }
+.bar.idle { padding: 6px 0; }
+.cathead { padding: 8px 0 4px; font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--muted); }
+
+.avatar {
+  position: relative; width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+.avatar[aria-expanded="true"] { border-color: var(--accent); }
+.dot { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.dot.warn { background: var(--exp); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(300px, 100%);
+  padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+.menu-head { padding: 10px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.mh-t { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.mh-s { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.mi { display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; }
+.mi:hover { background: var(--bg); }
+.mi.danger { color: var(--exp); }
+
+.sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-back { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+.sheet-card {
+  position: relative; width: 100%; max-width: 560px; max-height: 90%; overflow-y: auto;
+  background: var(--surface); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+  padding-block: 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet-card form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sheet-card h3 { margin: 0; font-size: 14px; font-family: var(--font-display); }
 .catlist { margin: 4px 0 8px; padding: 2px 12px; background: var(--bg); border-radius: 10px; }
 .crow {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline;
@@ -253,23 +301,28 @@ body{margin:0}
 <div class="wrap">
   <div class="top">
     <h1>Kulupäevik</h1>
-    <div class="month">
-      <button type="button" id="prev" aria-label="Eelmine kuu">‹</button>
-      <span id="monthLabel"></span>
-      <button type="button" id="next" aria-label="Järgmine kuu">›</button>
+    <div class="hright">
+      <div class="month">
+        <button type="button" id="prev" aria-label="Eelmine kuu">‹</button>
+        <span id="monthLabel"></span>
+        <button type="button" id="next" aria-label="Järgmine kuu">›</button>
+      </div>
+      <button class="avatar" type="button" id="userBtn" aria-label="Kasutaja menüü" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+        <span class="dot" id="userDot" hidden></span>
+      </button>
+    </div>
+    <div class="menu" id="userMenu" role="menu" hidden>
+      <div class="menu-head">
+        <div class="mh-t" id="cloudText">Pole sisse logitud</div>
+        <div class="mh-s" id="cloudSub" aria-live="polite"></div>
+      </div>
+      <button class="mi" type="button" role="menuitem" id="cloudSync" hidden>Sünkrooni nüüd</button>
+      <button class="mi" type="button" role="menuitem" id="menuRec">Korduvad kulud</button>
+      <button class="mi" type="button" role="menuitem" id="cloudMain">Logi sisse</button>
     </div>
   </div>
 
-  <div class="cloudbar" id="cloudbar">
-    <div class="cstat" aria-live="polite">
-      <span id="cloudText">Andmed on ainult selles telefonis.</span>
-      <small id="cloudSub"></small>
-    </div>
-    <div class="cbtns">
-      <button class="ghost small" type="button" id="cloudSync" hidden>Sünkrooni</button>
-      <button class="ghost small" type="button" id="cloudMain">Logi sisse</button>
-    </div>
-  </div>
 
   <section class="panel" id="authPanel" aria-label="Sisselogimine" hidden>
     <h2 id="authTitle">Logi pilve sisse</h2>
@@ -389,6 +442,45 @@ body{margin:0}
     </div>
     <p class="msg" id="dataMsg" role="status"></p>
   </section>
+</div>
+
+<div class="sheet" id="rrSheet" role="dialog" aria-modal="true" aria-labelledby="rrTitle" hidden>
+  <div class="sheet-back" id="rrBack"></div>
+  <div class="sheet-card">
+    <div class="sechead">
+      <h2 id="rrTitle">Korduvad kulud</h2>
+      <button class="ghost small" type="button" id="rrClose">Sulge</button>
+    </div>
+    <p class="hint" id="rrCloud" hidden></p>
+    <div id="rrList"></div>
+    <form id="rrForm" autocomplete="off">
+      <h3>Lisa korduv kanne</h3>
+      <div class="seg" role="group" aria-label="Kanne tüüp">
+        <button type="button" data-rtype="exp" aria-pressed="true">Kulu</button>
+        <button type="button" data-rtype="inc" aria-pressed="false">Tulu</button>
+      </div>
+      <div class="row">
+        <label>Summa (€)
+          <input id="rrAmount" inputmode="decimal" placeholder="0,00" required>
+        </label>
+        <label>Tekib iga kuu päeval
+          <select id="rrDay"></select>
+        </label>
+      </div>
+      <div class="catwrap">
+        <label>Kategooria
+          <input id="rrCat" autocomplete="off" maxlength="30" placeholder="Vali või kirjuta uus" aria-autocomplete="list">
+        </label>
+        <div class="sugg" id="rrSugg" role="listbox" hidden></div>
+      </div>
+      <label>Märkus (soovi korral)
+        <input id="rrNote" maxlength="80" placeholder="Nt üür, Netflix">
+      </label>
+      <p class="hint" id="rrFirst" style="margin:0"></p>
+      <p class="err" id="rrErr" role="alert"></p>
+      <div class="actions"><button class="primary" type="submit">Lisa korduv kanne</button></div>
+    </form>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -566,6 +658,27 @@ body{margin:0}
     return d;
   }
 
+  /* Kategooria keskmine kuus: viimased kuni 6 täielikku kuud enne vaadatavat kuud (alates esimesest kuust, kus andmeid on) */
+  function monthlyAverages() {
+    var first = null;
+    entries.forEach(function (e) { var m = e.date.slice(0, 7); if (m < view && (first === null || m < first)) first = m; });
+    if (first === null) return null;
+    var keys = [], y = +view.slice(0, 4), mo = +view.slice(5, 7);
+    for (var i = 0; i < 6; i++) {
+      mo--; if (mo === 0) { mo = 12; y--; }
+      var key = y + "-" + pad(mo);
+      if (key < first) break;
+      keys.push(key);
+    }
+    if (!keys.length) return null;
+    var sums = {}, avg = {};
+    entries.forEach(function (e) {
+      if (e.type === "exp" && keys.indexOf(e.date.slice(0, 7)) >= 0) sums[e.cat] = (sums[e.cat] || 0) + e.amount;
+    });
+    Object.keys(sums).forEach(function (c) { avg[c] = Math.round(sums[c] / keys.length); });
+    return { avg: avg, n: keys.length };
+  }
+
   function monthEntries() {
     return entries.filter(function (e) { return e.date.slice(0, 7) === view; });
   }
@@ -621,21 +734,48 @@ body{margin:0}
       $("avgVal").textContent = fmt(Math.round(exp / days));
       $("avgCalc").textContent = fmt(exp) + " ÷ " + days + (days === 1 ? " päev" : " päeva");
     }
-    $("barsHint").hidden = !cats.length;
-    $("bars").innerHTML = cats.length ? cats.map(function (c) {
-      var pct = exp ? byCat[c] / exp * 100 : 0, open = openCat === c;
+    var hist = monthlyAverages();
+    var avgMap = hist ? hist.avg : {};
+    var isCur = view === ymd(new Date()).slice(0, 7);
+    var idle = hist && isCur ? Object.keys(avgMap).filter(function (c) { return !(c in byCat) && avgMap[c] > 0; })
+      .sort(function (a, b) { return avgMap[b] - avgMap[a]; }) : [];
+    function foot(c, spent) {
+      if (!hist) return { cls: "none", w: exp ? spent / exp * 100 : 0, html: "" };
+      var a = avgMap[c] || 0;
+      if (!a) return { cls: "none", w: 0, html: '<span class="left st-none">Varem pole kulunud</span>' };
+      var r = spent / a, left = a - spent;
+      var cls = r > 1 ? "over" : r >= 0.8 ? "warn" : "ok";
+      return {
+        cls: cls, w: Math.min(r, 1) * 100,
+        html: '<span class="left st-' + cls + '">' + (left >= 0 ? "jäänud " + fmt(left) : "ületab " + fmt(-left)) +
+          '</span><span class="right">keskm. ' + fmt(a) + " kuus</span>"
+      };
+    }
+    $("barsHint").hidden = !cats.length && !idle.length;
+    $("barsHint").textContent = hist
+      ? "Vajuta kategooriale, et näha selle kulusid. Keskmine kuus põhineb viimasel " + hist.n + " kuul."
+      : "Vajuta kategooriale, et näha selle kulusid. Keskmine kuus ilmub, kui andmeid on vähemalt ühe täieliku kuu kohta.";
+    $("bars").innerHTML = (cats.length || idle.length) ? cats.map(function (c) {
+      var pct = exp ? byCat[c] / exp * 100 : 0, open = openCat === c, f = foot(c, byCat[c]);
       var h = '<div class="bar"><button class="barbtn" type="button" data-cat="' + esc(c) + '" aria-expanded="' + open + '">' +
         '<span class="head"><span class="nm"><i class="chev" aria-hidden="true">›</i>' + esc(c) + '</span><span>' + fmt(byCat[c]) + " · " + Math.round(pct) + '%</span></span>' +
-        '<span class="track"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span>' +
-        (avgOn ? '<span class="avg">keskmiselt ' + fmt(Math.round(byCat[c] / days)) + " päevas</span>" : "") + "</button>";
+        '<span class="track"><span class="fill ' + f.cls + '" style="width:' + f.w.toFixed(1) + '%"></span></span>' +
+        (f.html ? '<span class="foot">' + f.html + "</span>" : "") + "</button>";
       if (open) {
-        h += '<div class="catlist">' + list.filter(function (e) { return e.type === "exp" && e.cat === c; }).map(function (e) {
-          var d = new Date(e.date + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "short" });
-          return '<div class="crow"><span class="cd">' + esc(d) + '</span><span class="cn">' + (e.note ? esc(e.note) : "<em>Märkuseta</em>") +
-            '</span><span class="ca">−' + fmt(e.amount) + "</span></div>";
-        }).join("") + "</div>";
+        var rows = list.filter(function (e) { return e.type === "exp" && e.cat === c; });
+        h += '<div class="catlist">' +
+          (avgOn ? '<div class="cathead">' + rows.length + (rows.length === 1 ? " kanne" : " kannet") + " · keskmiselt " + fmt(Math.round(byCat[c] / days)) + " päevas</div>" : "") +
+          rows.map(function (e) {
+            var d = new Date(e.date + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "short" });
+            return '<div class="crow"><span class="cd">' + esc(d) + '</span><span class="cn">' + (e.note ? esc(e.note) : "<em>Märkuseta</em>") +
+              '</span><span class="ca">−' + fmt(e.amount) + "</span></div>";
+          }).join("") + "</div>";
       }
       return h + "</div>";
+    }).join("") + idle.map(function (c) {
+      var f = foot(c, 0);
+      return '<div class="bar idle"><div class="head"><span class="nm">' + esc(c) + "</span><span>" + fmt(0) + "</span></div>" +
+        '<div class="track"><div class="fill ok" style="width:0%"></div></div><div class="foot">' + f.html + "</div></div>";
     }).join("") : '<p class="empty">Selles kuus pole kulusid.</p>';
 
     var tgl = $("toggleDays");
@@ -667,7 +807,7 @@ body{margin:0}
           g.items.forEach(function (e) {
             if (edit && edit.id === e.id) { html += editorHtml(e); return; }
             html += '<div class="entry"><div class="main">' +
-              '<div class="cat">' + esc(e.cat) + '</div>' + (e.note ? '<div class="note">' + esc(e.note) + "</div>" : "") + "</div>" +
+              '<div class="cat">' + esc(e.cat) + (e.id.indexOf("rec_") === 0 ? '<span class="tag">korduv</span>' : "") + '</div>' + (e.note ? '<div class="note">' + esc(e.note) + "</div>" : "") + "</div>" +
               '<span class="amt ' + e.type + '">' + (e.type === "inc" ? "+" : "−") + fmt(e.amount) + "</span>" +
               (isDemo ? "" :
                 '<button class="act" type="button" data-edit="' + esc(e.id) + '">Muuda</button>' +
@@ -916,21 +1056,24 @@ body{margin:0}
   }
 
   function cloudUI() {
-    var main = $("cloudMain"), sy = $("cloudSync");
+    var main = $("cloudMain"), sy = $("cloudSync"), dot = $("userDot");
     if (!sb) {
-      $("cloudText").textContent = "Pilvesünkroon pole praegu saadaval.";
+      $("cloudText").textContent = "Pilvesünkroon pole saadaval";
       $("cloudSub").textContent = "Andmed on salvestatud selles telefonis.";
-      main.hidden = true; sy.hidden = true; return;
+      main.hidden = true; sy.hidden = true; dot.hidden = true; return;
     }
     main.hidden = false;
     if (!user) {
-      $("cloudText").textContent = "Andmed on ainult selles telefonis.";
-      $("cloudSub").textContent = "Logi sisse, et need pilve salvestada ja teises seadmes näha.";
-      main.textContent = "Logi sisse"; sy.hidden = true;
+      $("cloudText").textContent = "Pole sisse logitud";
+      $("cloudSub").textContent = "Andmed on ainult selles telefonis.";
+      main.textContent = "Logi sisse"; main.classList.remove("danger");
+      sy.hidden = true; dot.hidden = true;
     } else {
       $("cloudText").textContent = user.email || "Sisse logitud";
       $("cloudSub").textContent = syncState;
-      main.textContent = "Logi välja"; sy.hidden = false;
+      main.textContent = "Logi välja"; main.classList.add("danger");
+      sy.hidden = false; dot.hidden = false;
+      dot.className = "dot" + (/ebaõnnestus|Pole ühendust|Pilve pole/.test(syncState) ? " warn" : "");
     }
   }
 
@@ -944,7 +1087,10 @@ body{margin:0}
     if (!sb || !user || isDemo) return;
     if (syncing) { again = true; return; }
     syncing = true; syncState = "Sünkroonin…"; cloudUI();
+    var recAdded = false;
     try {
+      await syncRules();
+      recAdded = applyRecurring();
       if (tomb.length) {
         var ids = tomb.slice();
         var rd = await sb.from("entries").update({ deleted: true }).in("id", ids);
@@ -985,8 +1131,9 @@ body{margin:0}
         from += 1000;
       }
       lastPull = maxT; persistPull(); persist();
+      await syncRules();
       syncState = "Sünkroonitud " + hhmm();
-      if (changed && !edit) render();
+      if ((changed || recAdded) && !edit) render();
     } catch (e) {
       syncState = navigator.onLine === false
         ? "Pole ühendust. Sünkroonin, kui ühendus taastub."
@@ -999,7 +1146,7 @@ body{margin:0}
   function afterLogin(u) {
     var owner = lsGet(KEY_OWN);
     if (isDemo) { entries = []; isDemo = false; }
-    if (owner && owner !== u.id) { entries = []; tomb = []; persistTomb(); }
+    if (owner && owner !== u.id) { entries = []; tomb = []; rules = []; persistTomb(); persistRules(); }
     if (owner !== u.id) { lastPull = null; persistPull(); }
     lsSet(KEY_OWN, u.id);
     persist();
@@ -1051,14 +1198,14 @@ body{margin:0}
 
   $("cloudMain").addEventListener("click", async function () {
     if (!sb) return;
-    if (user) { await signOutFlow(); return; }
+    if (user) { await signOutFlow(); if (!user) closeMenu(); return; }
+    closeMenu();
     var p = $("authPanel");
-    p.hidden = !p.hidden;
-    if (!p.hidden) {
-      $("authForm").hidden = false; $("recForm").hidden = true;
-      $("authTitle").textContent = "Logi pilve sisse";
-      $("authEmail").focus();
-    }
+    p.hidden = false;
+    $("authForm").hidden = false; $("recForm").hidden = true;
+    $("authTitle").textContent = "Logi pilve sisse";
+    p.scrollIntoView({ block: "nearest" });
+    $("authEmail").focus();
   });
   $("cloudSync").addEventListener("click", function () { sync(); });
   $("authCancel").addEventListener("click", function () { $("authPanel").hidden = true; authMsg(""); });
@@ -1106,11 +1253,184 @@ body{margin:0}
     } catch (e) { m.textContent = trErr(e); }
   });
 
+  /* ===== Menüü ===== */
+  function openMenu() { $("userMenu").hidden = false; $("userBtn").setAttribute("aria-expanded", "true"); }
+  function closeMenu() { $("userMenu").hidden = true; $("userBtn").setAttribute("aria-expanded", "false"); }
+  $("userBtn").addEventListener("click", function () { if ($("userMenu").hidden) openMenu(); else closeMenu(); });
+  document.addEventListener("click", function (ev) {
+    if (!$("userMenu").hidden && !ev.target.closest("#userMenu") && !ev.target.closest("#userBtn")) closeMenu();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { closeMenu(); if (!$("rrSheet").hidden) closeSheet(); }
+  });
+
+  /* ===== Korduvad kanded: reeglid salvestuvad telefoni (ja pilve, kui tabel 'recurring' on olemas) ===== */
+  var KEY_RULES = "kulupaevik.rules.v1";
+  var rules = [], rulesNote = "", rrType = "exp", rrDelTimer = null;
+  try { rules = JSON.parse(lsGet(KEY_RULES) || "[]"); if (!Array.isArray(rules)) rules = []; } catch (e) { rules = []; }
+  function persistRules() { lsSet(KEY_RULES, JSON.stringify(rules)); }
+  function saveRules() { persistRules(); scheduleSync(); }
+  function liveRules() { return rules.filter(function (r) { return !r.deleted; }); }
+  function monthDate(y, m, day) { var last = new Date(y, m, 0).getDate(); return y + "-" + pad(m) + "-" + pad(Math.min(day, last)); }
+  function firstOccurrence(day) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = monthDate(y, m, day);
+    if (d < ymd(now)) { m++; if (m > 12) { m = 1; y++; } d = monthDate(y, m, day); }
+    return d;
+  }
+  function nextDate(r) {
+    var y, m;
+    if (r.last) { y = +r.last.slice(0, 4); m = +r.last.slice(5, 7) + 1; if (m > 12) { m = 1; y++; } }
+    else { y = +r.start.slice(0, 4); m = +r.start.slice(5, 7); }
+    return monthDate(y, m, r.day);
+  }
+  /* Loob puuduvad kanded kõikidele möödunud ajahetkedele. Kande id on reegli ja kuupäeva põhjal, seega kaks seadet ei tee topelt. */
+  function applyRecurring() {
+    if (isDemo) return false;
+    var today = ymd(new Date()), addedEntries = false, touched = false;
+    rules.forEach(function (r) {
+      if (r.deleted) return;
+      var y = +r.start.slice(0, 4), m = +r.start.slice(5, 7);
+      for (var guard = 0; guard < 720; guard++) {
+        var d = monthDate(y, m, r.day);
+        if (d > today) break;
+        if (d >= r.start && (!r.last || d > r.last)) {
+          var id = "rec_" + r.id + "_" + d;
+          if (!entries.some(function (e) { return e.id === id; })) {
+            entries.push({ id: id, type: r.type, amount: r.amount, cat: r.cat, date: d, note: r.note || "" });
+            addedEntries = true;
+          }
+          r.last = d; r.synced = false; touched = true;
+        }
+        m++; if (m > 12) { m = 1; y++; }
+      }
+    });
+    if (addedEntries) persist();
+    if (touched) persistRules();
+    return addedEntries || touched;
+  }
+  async function syncRules() {
+    try {
+      var dirtyR = rules.filter(function (r) { return r.synced !== true; });
+      if (dirtyR.length) {
+        var rows = dirtyR.map(function (r) {
+          return { user_id: user.id, id: r.id, type: r.type, amount: r.amount, cat: r.cat, note: r.note || "", day: r.day, start: r.start, last: r.last || null, deleted: !!r.deleted };
+        });
+        var ru = await sb.from("recurring").upsert(rows, { onConflict: "user_id,id" });
+        if (ru.error) throw ru.error;
+        dirtyR.forEach(function (o) { o.synced = true; });
+      }
+      var rp = await sb.from("recurring").select("id,type,amount,cat,note,day,start,last,deleted");
+      if (rp.error) throw rp.error;
+      (rp.data || []).forEach(function (row) {
+        var idx = -1;
+        for (var k = 0; k < rules.length; k++) { if (rules[k].id === row.id) { idx = k; break; } }
+        if (idx >= 0 && rules[idx].synced !== true) return;
+        if (row.deleted) { if (idx >= 0) rules.splice(idx, 1); return; }
+        var local = idx >= 0 ? rules[idx] : null;
+        var last = row.last || null;
+        if (local && local.last && (!last || local.last > last)) last = local.last;
+        var rec = { id: row.id, type: row.type, amount: row.amount, cat: row.cat, note: row.note || "", day: row.day, start: row.start, last: last, synced: true };
+        if (idx >= 0) rules[idx] = rec; else rules.push(rec);
+      });
+      rules = rules.filter(function (r) { return !(r.deleted && r.synced === true); });
+      persistRules(); rulesNote = "";
+    } catch (e) {
+      var msg = (e && e.message) || "";
+      if (/recurring|schema cache|does not exist|relation/i.test(msg) || (e && (e.code === "PGRST205" || e.code === "42P01"))) {
+        rulesNote = "Korduvad kulud on praegu ainult selles seadmes. Teistes seadmetes nägemiseks tuleb Supabase'is luua tabel \"recurring\".";
+      }
+    }
+  }
+
+  function renderRules() {
+    var list = liveRules().sort(function (a, b) { return a.day - b.day; });
+    $("rrCloud").hidden = !rulesNote; $("rrCloud").textContent = rulesNote;
+    $("rrList").innerHTML = list.length ? list.map(function (r) {
+      var nd = new Date(nextDate(r) + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "short" });
+      return '<div class="entry"><div class="main"><div class="cat">' + esc(r.cat) + (r.type === "inc" ? '<span class="tag">tulu</span>' : "") + "</div>" +
+        '<div class="note">Iga kuu ' + r.day + ". päeval · järgmine " + esc(nd) + (r.note ? " · " + esc(r.note) : "") + "</div></div>" +
+        '<span class="amt ' + r.type + '">' + (r.type === "inc" ? "+" : "−") + fmt(r.amount) + "</span>" +
+        '<button class="del" type="button" data-rdel="' + esc(r.id) + '" aria-label="Kustuta korduv kanne">×</button></div>';
+    }).join("") : '<p class="empty">Korduvaid kandeid pole veel. Lisa esimene allolevast vormist.</p>';
+  }
+  function updFirst() {
+    var d = firstOccurrence(+$("rrDay").value);
+    $("rrFirst").textContent = "Esimene kanne tekib " + new Date(d + "T12:00:00").toLocaleDateString("et-EE", { day: "numeric", month: "long", year: "numeric" }) +
+      ". Kui kuus pole nii palju päevi, tekib kanne kuu viimasel päeval.";
+  }
+  function setRRType(t) {
+    rrType = t;
+    $("rrForm").querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rtype === t)); });
+    syncCat($("rrCat"), t);
+  }
+  function openSheet() {
+    closeMenu();
+    renderRules();
+    $("rrErr").textContent = "";
+    $("rrDay").value = String(new Date().getDate());
+    updFirst();
+    $("rrSheet").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheet() { $("rrSheet").hidden = true; document.body.style.overflow = ""; }
+
+  (function () {
+    var opts = "";
+    for (var d = 1; d <= 31; d++) opts += '<option value="' + d + '">' + d + ".</option>";
+    $("rrDay").innerHTML = opts;
+  })();
+  attachCat($("rrCat"), $("rrSugg"), function () { return rrType; });
+  $("menuRec").addEventListener("click", openSheet);
+  $("rrClose").addEventListener("click", closeSheet);
+  $("rrBack").addEventListener("click", closeSheet);
+  $("rrDay").addEventListener("change", updFirst);
+  $("rrForm").querySelector(".seg").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (b) setRRType(b.dataset.rtype);
+  });
+  $("rrForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var amt = parseAmount($("rrAmount").value), cat = normCat($("rrCat").value), day = +$("rrDay").value;
+    if (!(amt > 0)) { $("rrErr").textContent = "Sisesta summa, nt 500."; return; }
+    if (!cat) { $("rrErr").textContent = "Vali kategooria või kirjuta uus."; $("rrCat").focus(); return; }
+    if (isDemo) { entries = []; isDemo = false; persist(); }
+    rules.push({ id: uid(), type: rrType, amount: amt, cat: canonical(cat, rrType), note: $("rrNote").value.trim(), day: day, start: firstOccurrence(day), last: null, synced: false });
+    applyRecurring();
+    saveRules();
+    if (!edit) render();
+    $("rrAmount").value = ""; $("rrCat").value = ""; $("rrNote").value = ""; $("rrErr").textContent = "";
+    renderRules();
+    scheduleSync();
+  });
+  $("rrList").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-rdel]");
+    if (!b) return;
+    if (b.classList.contains("sure")) {
+      clearTimeout(rrDelTimer);
+      var id = b.dataset.rdel;
+      if (lsGet(KEY_OWN)) {
+        rules.forEach(function (r) { if (r.id === id) { r.deleted = true; r.synced = false; } });
+      } else {
+        rules = rules.filter(function (r) { return r.id !== id; });
+      }
+      saveRules(); renderRules();
+    } else {
+      clearTimeout(rrDelTimer);
+      $("rrList").querySelectorAll(".del.sure").forEach(function (x) { x.classList.remove("sure"); x.textContent = "×"; });
+      b.classList.add("sure"); b.textContent = "Kustuta?";
+      rrDelTimer = setTimeout(function () { b.classList.remove("sure"); b.textContent = "×"; }, 3500);
+    }
+  });
+
   setType("exp");
   resetForm();
+  applyRecurring();
   render();
   if (!storageOk) msg("Salvestamine pole selles aknas saadaval, kanded jäävad alles ainult kuni lehe sulgemiseni.");
   cloudInit();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    if (applyRecurring()) { scheduleSync(); if (!edit) render(); }
+  });
 })();
 </script>
 
